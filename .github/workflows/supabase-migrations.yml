@@ -22,6 +22,8 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      # Transaction Pooler URL (port 6543, IPv4)
+      SUPABASE_POOLER_URL: ${{ secrets.SUPABASE_POOLER_URL }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,18 +31,34 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: v1.192.0
 
       - name: List migrations
         run: |
-          supabase migration list --project-ref $SUPABASE_PROJECT_REF
+          # Use psql directly to avoid prepared statement issues with PgBouncer transaction pooler
+          psql "$SUPABASE_POOLER_URL" -c "SELECT version, name, statements FROM supabase_migrations.schema_migrations ORDER BY version;"
 
       - name: Diff schema (dry-run preview)
         if: github.event.inputs.dry_run == 'true'
         run: |
-          supabase db diff --schema public --project-ref $SUPABASE_PROJECT_REF
+          # Use psql directly to show pending migrations (those not in schema_migrations)
+          psql "$SUPABASE_POOLER_URL" -c "
+            SELECT f.filename
+            FROM (
+              SELECT regexp_replace(filename, '\.sql$', '') AS version, filename
+              FROM pg_ls_dir('supabase/migrations') AS filename
+              WHERE filename LIKE '%.sql'
+            ) f
+            LEFT JOIN supabase_migrations.schema_migrations sm ON sm.version = f.version
+            WHERE sm.version IS NULL
+            ORDER BY f.version;
+          "
 
       - name: Apply migrations
         if: github.event.inputs.apply == 'true' && github.event.inputs.dry_run == 'false'
         run: |
-          supabase migration up --project-ref $SUPABASE_PROJECT_REF
+          # Use psql directly to avoid prepared statement issues with PgBouncer transaction pooler
+          for f in supabase/migrations/*.sql; do
+            echo "Applying $f"
+            psql "$SUPABASE_POOLER_URL" -v ON_ERROR_STOP=1 -f "$f"
+          done

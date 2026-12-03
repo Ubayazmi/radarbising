@@ -31,8 +31,8 @@ if ($action === 'create' || $action === 'edit') {
         'author' => '',
         'published_at' => date('Y-m-d'),
         'image' => '',
-        'is_headline' => 0,
-        'is_draft' => 0,
+        'is_headline' => false,
+        'is_draft' => false,
         'meta_title' => '',
         'meta_description' => '',
         'og_image' => '',
@@ -56,8 +56,8 @@ if ($action === 'create' || $action === 'edit') {
         $content = trim($_POST['content'] ?? '');
         $author = trim($_POST['author'] ?? '');
         $published_at = $_POST['published_at'] ?? date('Y-m-d');
-        $is_headline = isset($_POST['is_headline']) ? 1 : 0;
-        $is_draft = isset($_POST['is_draft']) ? 1 : 0;
+        $is_headline = isset($_POST['is_headline']) ? true : false;
+        $is_draft = isset($_POST['is_draft']) ? true : false;
         $meta_title = trim($_POST['meta_title'] ?? '');
         $meta_description = trim($_POST['meta_description'] ?? '');
         $og_image = trim($_POST['og_image'] ?? '');

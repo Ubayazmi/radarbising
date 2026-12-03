@@ -50,12 +50,12 @@ $pageTitle = '';
 
 // Page-specific title logic
 if ($page === 'article_detail' && $slug) {
-    $stmtDetail = $pdo->prepare("SELECT * FROM articles WHERE slug = ? AND is_draft = 0");
+    $stmtDetail = $pdo->prepare("SELECT * FROM articles WHERE slug = ? AND is_draft = FALSE");
     $stmtDetail->execute([$slug]);
     $artDetail = $stmtDetail->fetch();
     $pageTitle = $artDetail ? $artDetail['title'] : '';
 } elseif ($page === 'video_detail' && $slug) {
-    $stmtDetail = $pdo->prepare("SELECT * FROM videos WHERE slug = ? AND is_draft = 0");
+    $stmtDetail = $pdo->prepare("SELECT * FROM videos WHERE slug = ? AND is_draft = FALSE");
     $stmtDetail->execute([$slug]);
     $vidDetail = $stmtDetail->fetch();
     $pageTitle = $vidDetail ? $vidDetail['title'] : '';
@@ -174,17 +174,17 @@ if ($page === 'article_detail' && $slug) {
             <!-- HOME PAGE -->
             <?php
             // Headline article (latest headline)
-                        $stmtHeadline = $pdo->prepare("SELECT * FROM articles WHERE is_headline = 1 AND is_draft = 0 ORDER BY published_at DESC LIMIT 1");
+                        $stmtHeadline = $pdo->prepare("SELECT * FROM articles WHERE is_headline = TRUE AND is_draft = FALSE ORDER BY published_at DESC LIMIT 1");
                         $stmtHeadline->execute();
                         $headlineArticle = $stmtHeadline->fetch();
 
                         // Articles Terbaru (4 items)
-                        $stmtSec = $pdo->prepare("SELECT * FROM articles WHERE is_headline = 0 AND is_draft = 0 ORDER BY published_at DESC LIMIT 4");
+                        $stmtSec = $pdo->prepare("SELECT * FROM articles WHERE is_headline = FALSE AND is_draft = FALSE ORDER BY published_at DESC LIMIT 4");
                         $stmtSec->execute();
                         $secondaryArticles = $stmtSec->fetchAll();
 
                         // Videos Pilihan (4 items)
-                        $stmtVideos = $pdo->prepare("SELECT * FROM videos WHERE is_draft = 0 ORDER BY published_at DESC LIMIT 4");
+                        $stmtVideos = $pdo->prepare("SELECT * FROM videos WHERE is_draft = FALSE ORDER BY published_at DESC LIMIT 4");
                         $stmtVideos->execute();
                         $secondaryVideos = $stmtVideos->fetchAll();
                         ?>
@@ -281,7 +281,7 @@ if ($page === 'article_detail' && $slug) {
                         $perPageArt = 6;
                         $pageArt = max(1, (int)($_GET['p'] ?? 1));
 
-                        $sql = "SELECT * FROM articles WHERE is_draft = 0";
+                        $sql = "SELECT * FROM articles WHERE is_draft = FALSE";
                         $params = [];
                         if ($catFilter) {
                             $sql .= " AND category = ?";
@@ -388,7 +388,7 @@ if ($page === 'article_detail' && $slug) {
             $perPageVid = 6;
             $pageVid = max(1, (int)($_GET['p'] ?? 1));
 
-            $sqlVid = "SELECT * FROM videos WHERE is_draft = 0";
+            $sqlVid = "SELECT * FROM videos WHERE is_draft = FALSE";
             $paramsVid = [];
             if ($catFilter) {
                 $sqlVid .= " AND category = ?";
@@ -488,14 +488,14 @@ if ($page === 'article_detail' && $slug) {
         <?php elseif ($page === 'article_detail'): ?>
             <!-- ARTICLE DETAIL -->
             <?php
-            $stmtDetail = $pdo->prepare("SELECT * FROM articles WHERE slug = ? AND is_draft = 0");
+            $stmtDetail = $pdo->prepare("SELECT * FROM articles WHERE slug = ? AND is_draft = FALSE");
             $stmtDetail->execute([$slug]);
             $artDetail = $stmtDetail->fetch();
             ?>
             <?php if ($artDetail): ?>
                 <?php
                 // Artikel lainnya (maks 3, bukan artikel ini)
-                                $stmtMore = $pdo->prepare("SELECT * FROM articles WHERE id != ? AND is_draft = 0 ORDER BY published_at DESC LIMIT 3");
+                                $stmtMore = $pdo->prepare("SELECT * FROM articles WHERE id != ? AND is_draft = FALSE ORDER BY published_at DESC LIMIT 3");
                                 $stmtMore->execute([$artDetail['id']]);
                                 $moreArticles = $stmtMore->fetchAll();
                 ?>
@@ -568,14 +568,14 @@ if ($page === 'article_detail' && $slug) {
         <?php elseif ($page === 'video_detail'): ?>
             <!-- VIDEO DETAIL -->
             <?php
-            $stmtDetail = $pdo->prepare("SELECT * FROM videos WHERE slug = ? AND is_draft = 0");
+            $stmtDetail = $pdo->prepare("SELECT * FROM videos WHERE slug = ? AND is_draft = FALSE");
             $stmtDetail->execute([$slug]);
             $vidDetail = $stmtDetail->fetch();
             ?>
             <?php if ($vidDetail): ?>
                 <?php
                 // Video lainnya (maks 2, bukan video ini)
-                $stmtMore = $pdo->prepare("SELECT * FROM videos WHERE id != ? AND is_draft = 0 ORDER BY published_at DESC LIMIT 2");
+                $stmtMore = $pdo->prepare("SELECT * FROM videos WHERE id != ? AND is_draft = FALSE ORDER BY published_at DESC LIMIT 2");
                 $stmtMore->execute([$vidDetail['id']]);
                 $moreVideos = $stmtMore->fetchAll();
                 ?>
@@ -643,9 +643,9 @@ if ($page === 'article_detail' && $slug) {
 
                     // Gabungkan artikel & video kategori Wawancara, urut terbaru
                                         $sql = "
-                                            SELECT id AS content_id, 'article' AS type, title, category, slug, image AS thumb, excerpt AS summary, published_at FROM articles WHERE category = 'Wawancara' AND is_draft = 0
+                                            SELECT id AS content_id, 'article' AS type, title, category, slug, image AS thumb, excerpt AS summary, published_at FROM articles WHERE category = 'Wawancara' AND is_draft = FALSE
                                             UNION ALL
-                                            SELECT id AS content_id, 'video' AS type, title, category, slug, thumbnail AS thumb, description AS summary, published_at FROM videos WHERE category = 'Wawancara' AND is_draft = 0
+                                            SELECT id AS content_id, 'video' AS type, title, category, slug, thumbnail AS thumb, description AS summary, published_at FROM videos WHERE category = 'Wawancara' AND is_draft = FALSE
                                             ORDER BY published_at DESC
                                         ";
                     $stmtAll = $pdo->query($sql);

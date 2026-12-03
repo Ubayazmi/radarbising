@@ -15,7 +15,7 @@ $success = '';
 // Get user's articles count
 $cntArticle = $pdo->prepare("SELECT COUNT(*) FROM articles WHERE author = ?");
 $cntArticle->execute([$author]);
-$cntHeadline = $pdo->prepare("SELECT COUNT(*) FROM articles WHERE author = ? AND is_headline = 1");
+$cntHeadline = $pdo->prepare("SELECT COUNT(*) FROM articles WHERE author = ? AND is_headline = TRUE");
 $cntHeadline->execute([$author]);
 $cntRecent = $pdo->prepare("SELECT COUNT(*) FROM articles WHERE author = ? AND published_at >= NOW() - INTERVAL '7 days'");
 $cntRecent->execute([$author]);

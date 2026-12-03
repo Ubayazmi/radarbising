@@ -25,3 +25,7 @@ Layout*
 !.vercelignore
 !Dockerfile
 !.dockerignore
+
+# Legacy serverless remnants
+api-serverless-old/
+api/

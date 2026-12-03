@@ -30,7 +30,8 @@ if ($action === 'create' || $action === 'edit') {
         'embed_url' => '',
         'published_at' => date('Y-m-d'),
         'thumbnail' => '',
-        'is_headline' => 0,
+        'is_headline' => false,
+        'is_draft' => false,
         'meta_title' => '',
         'meta_description' => '',
         'og_image' => '',
@@ -54,8 +55,8 @@ if ($action === 'create' || $action === 'edit') {
         $description = trim($_POST['description'] ?? '');
         $embed_url = trim($_POST['embed_url'] ?? '');
         $published_at = $_POST['published_at'] ?? date('Y-m-d');
-        $is_headline = isset($_POST['is_headline']) ? 1 : 0;
-        $is_draft = isset($_POST['is_draft']) ? 1 : 0;
+        $is_headline = isset($_POST['is_headline']) ? true : false;
+        $is_draft = isset($_POST['is_draft']) ? true : false;
         
         $meta_title = trim($_POST['meta_title'] ?? '');
         $meta_description = trim($_POST['meta_description'] ?? '');

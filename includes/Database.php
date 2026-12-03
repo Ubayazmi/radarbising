@@ -29,18 +29,18 @@ class Database
             self::$instance = new PDO($dsn, $config['username'] ?? null, $config['password'] ?? null, $options);
             return self::$instance;
         } catch (PDOException $e) {
-            // In production, don't expose details
-            $message = ($_ENV['APP_DEBUG'] ?? false) ? $e->getMessage() : 'Database connection failed';
-            error_log('DB Connection Error: ' . $e->getMessage());
-            die($message);
-        }
+                    // In production, don't expose details
+                    $message = ($_ENV['APP_DEBUG'] ?? false) ? $e->getMessage() : 'Database connection failed';
+                    error_log('DB Connection Error: ' . $e->getMessage());
+                    throw new PDOException($message, 0, $e);
+                }
     }
 
     /**
      * Get database configuration from environment variables
      * Priority: DB_DSN (full DSN) > individual DB_* vars > SQLite fallback (local only)
      */
-    private static function getConfig(): array
+    public static function getConfig(): array
     {
         if (self::$config !== null) {
             return self::$config;
@@ -52,7 +52,7 @@ class Database
         }
 
         // 1. Full DSN string (preferred for Supabase Transaction Pooler)
-        $dsn = getenv('DB_DSN') ?: $_ENV['DB_DSN'] ?? '';
+        $dsn = getenv('DB_DSN') ?: $_ENV['DB_DSN'] ?? getenv('DATABASE_URL') ?: $_ENV['DATABASE_URL'] ?? '';
 
         // If DSN is a URL (postgresql:// or postgres://), parse and convert to PDO pgsql format
         if ($dsn && (str_starts_with($dsn, 'postgresql://') || str_starts_with($dsn, 'postgres://'))) {
@@ -93,10 +93,10 @@ class Database
                 || $pass && preg_match($placeholderPattern, $pass);
 
             if ($host && $dbname && $user && !$allPlaceholders) {
-                            $dsn = "pgsql:host={$host};port={$port};dbname={$dbname};user={$user};password={$pass};sslmode={$sslmode}";
-                        } elseif ($isPlaceholderDsn) {
-                            // Placeholder DSN detected but no valid individual vars -> clear to trigger SQLite fallback
-                            $dsn = '';
+                $dsn = "pgsql:host={$host};port={$port};dbname={$dbname};user={$user};password={$pass};sslmode={$sslmode}";
+            } elseif ($isPlaceholderDsn) {
+                // Placeholder DSN detected but no valid individual vars -> clear to trigger SQLite fallback
+                $dsn = '';
                         }
         }
 
@@ -121,7 +121,13 @@ class Database
 
         // PostgreSQL-specific options
         if ($isPostgres) {
+            $options[PDO::ATTR_EMULATE_PREPARES] = true; // pgbouncer does not support prepared statements
             $options[PDO::ATTR_PERSISTENT] = true; // Reuse connections in serverless
+        }
+
+        // SQLite-specific options
+        if (!$isPostgres) {
+            $options[PDO::ATTR_STRINGIFY_FETCHES] = false;
         }
 
         // Username/password: use parsed values from URL DSN if available, fallback to env vars

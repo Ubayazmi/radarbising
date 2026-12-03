@@ -22,7 +22,9 @@ if ($action === 'create') {
             $error = 'Nama lengkap wajib diisi.';
         } else {
             // Auto-generate user_id: 001, 002, ... (only numeric ones)
-            $last = $pdo->query("SELECT user_id FROM users WHERE user_id NOT LIKE '%[^0-9]%' ORDER BY user_id::bigint DESC LIMIT 1")->fetch();
+            // PostgreSQL: LIKE '[^0-9]' is literal (no char class like T-SQL),
+            // and casting 'admin123'::bigint would throw 22P02 — filter with regex first
+            $last = $pdo->query("SELECT user_id FROM users WHERE user_id ~ '^[0-9]+$' ORDER BY user_id::bigint DESC LIMIT 1")->fetch();
             $nextNum = $last ? ((int)$last['user_id']) + 1 : 1;
             $userId = sprintf('%03d', $nextNum);
             

@@ -43,7 +43,8 @@ if ($action === 'create' || $action === 'edit') {
         'author' => $author,
         'published_at' => date('Y-m-d'),
         'image' => '',
-        'is_headline' => 0,
+        'is_headline' => false,
+        'is_draft' => false,
         'meta_title' => '',
         'meta_description' => '',
         'og_image' => '',
@@ -72,10 +73,10 @@ if ($action === 'create' || $action === 'edit') {
         $canonical_url = trim($_POST['canonical_url'] ?? '');
 
         // Penulis tidak bisa set headline (hanya admin)
-        $is_headline = 0;
+        $is_headline = false;
 
         // Handle draft vs publish
-        $is_draft = isset($_POST['is_draft']) ? 1 : 0;
+        $is_draft = isset($_POST['is_draft']) ? true : false;
 
         // Handle image upload
         $image = $article['image'];

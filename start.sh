@@ -3,6 +3,11 @@
 
 export PORT=${PORT:-8080}
 
+# Ensure PDO PostgreSQL extensions are loaded at runtime
+# (docker-php-ext-enable conf.d files may not persist in Vercel buildah layers)
+echo "extension=pdo_pgsql" > /usr/local/etc/php/conf.d/docker-php-ext-pdo_pgsql.ini
+echo "extension=pgsql" > /usr/local/etc/php/conf.d/docker-php-ext-pgsql.ini
+
 # Create PHP-FPM pool config (listens on 127.0.0.1:9000 for nginx)
 cat > /usr/local/etc/php-fpm.d/www.conf <<EOF
 [www]

@@ -1,7 +1,13 @@
 {
-  "framework": "container",
-  "buildCommand": "echo 'Using Dockerfile'",
-  "devCommand": "docker run --rm -p 3000:8080 $(docker build -q .)",
-  "installCommand": "echo 'Dependencies installed in Docker image'",
-  "env": { "APP_ENV": "production", "APP_DEBUG": "false" }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
 }

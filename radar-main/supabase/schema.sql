@@ -1,0 +1,15 @@
+-- =============================================================================
+-- Radar Bising — LEGACY SCHEMA REFERENCE (DEPRECATED)
+--
+-- THIS FILE IS RETAINED FOR HISTORICAL REFERENCE ONLY.
+--
+-- THE AUTHORITATIVE SOURCE OF TRUTH FOR SCHEMA IS NOW:
+--   supabase/migrations/20261117000000_init.sql
+--
+-- Supabase migration system manages schema via versioned files in
+-- supabase/migrations/. DO NOT run this file against a database.
+-- Schema changes must be added as NEW migration files, not by editing this.
+--
+-- To apply schema: use Supabase CLI (`supabase db push`) or run the
+-- GitHub Actions workflow: supabase-migrations.yml
+-- =============================================================================

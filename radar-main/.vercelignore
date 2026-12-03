@@ -1,0 +1,30 @@
+# Vercel ignore file - files not to deploy
+.git
+.github
+node_modules
+vendor
+assets/
+sessions/
+database.sqlite*
+database.sqlite-*
+admin/uploads/
+writer/includes/sessions/
+writer/uploads/
+*.log
+*.bak
+*.drawio*
+.env
+.env.local
+*.env.*.local
+dump_schema*.php
+migrate.php
+docs/
+README_MIGRATION.md
+SECRETS_SETUP.md
+Layout*
+*.md
+api-serverless-old/
+
+# Docker build files MUST be deployed (container service builds from them)
+!Dockerfile
+!.dockerignore

@@ -41,7 +41,8 @@ if ($action === 'create' || $action === 'edit') {
         'embed_url' => '',
         'published_at' => date('Y-m-d'),
         'thumbnail' => '',
-        'is_headline' => 0,
+        'is_headline' => false,
+        'is_draft' => false,
         'meta_title' => '',
         'meta_description' => '',
         'og_image' => '',
@@ -71,10 +72,10 @@ if ($action === 'create' || $action === 'edit') {
         $canonical_url = trim($_POST['canonical_url'] ?? '');
 
         // Writer tidak bisa set headline
-        $is_headline = 0;
+        $is_headline = false;
 
         // Handle draft vs publish
-        $is_draft = isset($_POST['is_draft']) ? 1 : 0;
+        $is_draft = isset($_POST['is_draft']) ? true : false;
 
         // Normalize embed URL to embed format - extract video ID and build proper embed URL
         $videoId = '';

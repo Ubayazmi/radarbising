@@ -12,8 +12,20 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
+// Debug: show DSN being used (masked)
+$config = Database::getConfig();
+$debugDsn = $config['dsn'];
+if (str_contains($debugDsn, 'password=')) {
+    $debugDsn = preg_replace('/password=[^;]+/', 'password=***', $debugDsn);
+}
+if (str_contains($debugDsn, 'user=')) {
+    $debugDsn = preg_replace('/user=[^;]+/', 'user=***', $debugDsn);
+}
+
 $result = Database::healthCheck();
 $result['timestamp'] = date('c');
+$result['dsn_used'] = $debugDsn;
+$result['pdo_drivers'] = PDO::getAvailableDrivers();
 
 $statusCode = $result['status'] === 'ok' ? 200 : 503;
 http_response_code($statusCode);

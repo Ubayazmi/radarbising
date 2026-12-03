@@ -23,8 +23,8 @@ $stats = [
     'articles' => $pdo->query("SELECT COUNT(*) FROM articles")->fetchColumn(),
     'videos' => $pdo->query("SELECT COUNT(*) FROM videos")->fetchColumn(),
     'categories' => $pdo->query("SELECT COUNT(DISTINCT category) FROM (SELECT category FROM articles UNION SELECT category FROM videos)")->fetchColumn(),
-    'headline_articles' => $pdo->query("SELECT COUNT(*) FROM articles WHERE is_headline = 1")->fetchColumn(),
-    'headline_videos' => $pdo->query("SELECT COUNT(*) FROM videos WHERE is_headline = 1")->fetchColumn(),
+    'headline_articles' => $pdo->query("SELECT COUNT(*) FROM articles WHERE is_headline = TRUE")->fetchColumn(),
+    'headline_videos' => $pdo->query("SELECT COUNT(*) FROM videos WHERE is_headline = TRUE")->fetchColumn(),
 ];
 
 // Recent articles
