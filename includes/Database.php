@@ -73,7 +73,7 @@ class Database
                 $dbname = ltrim($parsed['path'] ?? '', '/');
                 $query = $parsed['query'] ?? '';
                 parse_str($query, $queryParams);
-                $sslmode = $queryParams['sslmode'] ?? 'require';
+                $sslmode = trim($queryParams['sslmode'] ?? 'require', '_');
 
                 $dsn = "pgsql:host={$host};port={$port};dbname={$dbname};sslmode={$sslmode}";
                 $username = $user;
