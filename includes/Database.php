@@ -59,7 +59,15 @@ class Database
             $parsed = parse_url($dsn);
             if ($parsed) {
                 $host = $parsed['host'] ?? '';
-                $port = $parsed['port'] ?? '5432';
+                // parse_url may include port in host if URL is malformed, split it
+                if (str_contains($host, ':')) {
+                    [$host, $portFromHost] = explode(':', $host, 2);
+                    if (is_numeric($portFromHost)) {
+                        $port = $portFromHost;
+                    }
+                } else {
+                    $port = $parsed['port'] ?? '5432';
+                }
                 $user = $parsed['user'] ?? '';
                 $pass = $parsed['pass'] ?? '';
                 $dbname = ltrim($parsed['path'] ?? '', '/');
